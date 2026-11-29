@@ -6,16 +6,16 @@
   <title>Daily Operations Log - Toshka Stations - I&C Dept</title>
   <style>
     :root {
-      --bg-dark: #071324;
-      --bg-secondary: #0c1d37;
-      --card-bg: #0f2442;
-      --card-elevated: #142f55;
+      --bg-dark: #061120;
+      --bg-secondary: #0b1c34;
+      --card-bg: #0e2341;
+      --card-elevated: #142f57;
       --primary-color: #0ea5e9;
       --primary-hover: #0284c7;
       --secondary-color: #38bdf8;
       --text-color: #f0f9ff;
       --text-muted: #94a3b8;
-      --border-color: #1e3a5f;
+      --border-color: #1d3a63;
       --open-bg: rgba(14, 165, 233, 0.18);
       --open-text: #7dd3fc;
       --closed-bg: rgba(16, 185, 129, 0.16);
@@ -43,7 +43,7 @@
 
     body {
       padding: 16px;
-      background-image: radial-gradient(circle at top right, rgba(14, 165, 233, 0.12), transparent 45%);
+      background-image: radial-gradient(circle at top right, rgba(14, 165, 233, 0.14), transparent 45%);
     }
 
     /* Login Overlay */
@@ -52,7 +52,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      background: rgba(5, 13, 26, 0.96);
+      background: rgba(4, 11, 22, 0.96);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -66,7 +66,7 @@
       border-radius: 14px;
       width: 100%;
       max-width: 380px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
       text-align: center;
       border: 1px solid var(--border-color);
     }
@@ -110,7 +110,7 @@
       font-weight: bold;
       cursor: pointer;
       width: 100%;
-      transition: transform 0.15s, opacity 0.2s;
+      transition: opacity 0.2s;
     }
 
     .login-card button:hover {
@@ -141,18 +141,18 @@
       display: flex;
       align-items: center;
       gap: 22px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
       border: 1px solid var(--border-color);
     }
 
     .header-img {
-      width: 130px;
+      width: 135px;
       height: 115px;
       border-radius: 10px;
       object-fit: cover;
       flex-shrink: 0;
       border: 2px solid rgba(56, 189, 248, 0.35);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
     }
 
     .header-text {
@@ -206,7 +206,7 @@
       padding: 16px;
       border-radius: 12px;
       text-align: center;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
       border: 1px solid var(--border-color);
     }
 
@@ -231,7 +231,7 @@
       padding: 22px;
       border-radius: 14px;
       margin-bottom: 18px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border-color);
       width: 100%;
     }
@@ -356,7 +356,7 @@
       border: 1px solid transparent;
       cursor: pointer;
       color: #ffffff;
-      transition: opacity 0.2s, transform 0.1s;
+      transition: opacity 0.2s;
       white-space: nowrap;
     }
 
@@ -408,7 +408,7 @@
 
     td {
       padding: 12px 10px;
-      border-bottom: 1px solid rgba(30, 58, 95, 0.65);
+      border-bottom: 1px solid rgba(29, 58, 99, 0.65);
       vertical-align: middle;
       color: var(--text-color);
     }
@@ -612,70 +612,4 @@
         <input type="password" id="passIn" autocomplete="current-password">
       </div>
       <button type="button" onclick="handleLogin()">Enter</button>
-      <div class="login-footer">Implemented by Ahmed Nour</div>
-    </div>
-  </div>
-
-  <div class="container">
-    <div class="header-panel">
-      <img
-        id="headerBannerImg"
-        src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80"
-        alt="Industrial Control and Pump Station"
-        class="header-img"
-      >
-      <div class="header-text">
-        <h1>Daily Operations Log - Toshka Stations</h1>
-        <h3>Instrumentation & Control Department</h3>
-        <div class="supervisors">
-          <span class="supervisor-tag">Supervisor: Mahmoud Hamdan</span>
-          <span class="supervisor-tag">Supervisor: Ahmed Nour</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="kpi-container">
-      <div class="kpi-card"><h4>Total Tasks</h4><div id="kpiTotal" class="kpi-value">0</div></div>
-      <div class="kpi-card"><h4>Open</h4><div id="kpiOpen" class="kpi-value">0</div></div>
-      <div class="kpi-card"><h4>Closed</h4><div id="kpiClosed" class="kpi-value">0</div></div>
-      <div class="kpi-card"><h4>Tasks Today</h4><div id="kpiToday" class="kpi-value">0</div></div>
-    </div>
-
-    <div class="form-panel print-hide">
-      <h2>Log New Task / Fault</h2>
-      <form id="workForm" onsubmit="handleFormSubmit(event)">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="startDate">Start Date *</label>
-            <input type="date" id="startDate" required>
-          </div>
-          <div class="form-group">
-            <label for="endDate">End Date *</label>
-            <input type="date" id="endDate" required>
-          </div>
-          <div class="form-group">
-            <label for="zoneName">Zone *</label>
-            <input type="text" id="zoneName" required>
-          </div>
-          <div class="form-group">
-            <label for="stationName">Station *</label>
-            <input type="text" id="stationName" required>
-          </div>
-
-          <div class="form-group span-2">
-            <label for="locationDetailed">Location Detailed *</label>
-            <input type="text" id="locationDetailed" required>
-          </div>
-          <div class="form-group span-2">
-            <label for="equipmentName">Equipment *</label>
-            <input type="text" id="equipmentName" required>
-          </div>
-
-          <div class="form-group">
-            <label for="faultStatus">Status *</label>
-            <select id="faultStatus" onchange="toggleCloseActions()">
-              <option value="Open">Open</option>
-              <option value="Closed">Closed</option>
-            </select>
-          </div>
-          <div class="form
+      <div
