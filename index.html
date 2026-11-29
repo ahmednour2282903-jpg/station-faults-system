@@ -60,6 +60,10 @@
       padding: 16px;
     }
 
+    #loginOverlay.hidden {
+      display: none !important;
+    }
+
     .login-card {
       background: var(--card-bg);
       padding: 28px 24px;
@@ -111,7 +115,7 @@
       display: none;
     }
 
-    .login-card button {
+    #loginBtn {
       background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
       color: white;
       padding: 12px;
@@ -124,7 +128,7 @@
       transition: opacity 0.2s;
     }
 
-    .login-card button:hover {
+    #loginBtn:hover {
       opacity: 0.95;
     }
 
@@ -615,14 +619,14 @@
       <p style="color: var(--text-muted); margin-bottom: 18px; font-size: 14px;">Please enter your credentials</p>
       <div class="login-input">
         <label for="userIn">Username</label>
-        <input type="text" id="userIn" autocomplete="username" onkeydown="if(event.key==='Enter') handleLogin()">
+        <input type="text" id="userIn" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
       </div>
       <div class="login-input">
         <label for="passIn">Password</label>
-        <input type="password" id="passIn" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLogin()">
+        <input type="password" id="passIn" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
       </div>
       <div id="loginError" class="login-error">Invalid username or password.</div>
-      <button type="button" onclick="handleLogin()">Enter</button>
+      <button type="button" id="loginBtn">Enter</button>
       <div class="login-footer">Implemented by Ahmed Nour</div>
     </div>
   </div>
@@ -654,7 +658,7 @@
 
     <div class="form-panel print-hide">
       <h2>Log New Task / Fault</h2>
-      <form id="workForm" onsubmit="handleFormSubmit(event)">
+      <form id="workForm">
         <div class="form-grid">
           <div class="form-group">
             <label for="startDate">Start Date *</label>
@@ -684,7 +688,7 @@
 
           <div class="form-group">
             <label for="faultStatus">Status *</label>
-            <select id="faultStatus" onchange="toggleCloseActions()">
+            <select id="faultStatus">
               <option value="Open">Open</option>
               <option value="Closed">Closed</option>
             </select>
@@ -721,16 +725,8 @@
       <div class="table-header-bar">
         <h2>Daily Operations Log</h2>
         <div class="filters print-hide">
-          <input type="date" id="filterDate" onchange="filterRecords()" title="Filter by End Date">
-          <button type="button" class="toolbar-btn btn-all" onclick="showAllRecords()">All Dates</button>
-          <input type="text" id="filterSearch" placeholder="Search..." onkeyup="filterRecords()">
-          <button type="button" class="toolbar-btn btn-excel" onclick="exportExcel()">Export Excel</button>
-          <button type="button" class="toolbar-btn btn-csv" onclick="exportCSV()">Export CSV</button>
-          <button type="button" class="toolbar-btn btn-print" onclick="window.print()">Print</button>
-        </div>
-      </div>
-
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
+          <input type="date" id="filterDate" title="Filter by End Date">
+          <button type="button" class="toolbar-btn btn-all" id="allDatesBtn">All Dates</button>
+          <input type="text" id="filterSearch" placeholder="Search...">
+          <button type="button" class="toolbar-btn btn-excel" id="exportExcelBtn">Export Excel</button>
+          <button type="button" class="toolbar-btn btn-
