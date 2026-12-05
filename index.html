@@ -14,6 +14,7 @@
       --accent: #38bdf8;
       --accent-2: #22c55e;
       --danger: #ef4444;
+      --warn: #f59e0b;
       --border: #334155;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; }
@@ -23,7 +24,7 @@
       color: var(--text);
       padding: 20px;
     }
-    .container { max-width: 1280px; margin: 0 auto; }
+    .container { max-width: 1320px; margin: 0 auto; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -34,7 +35,7 @@
       padding: 18px 22px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     header h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
     header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
@@ -47,6 +48,22 @@
       font-size: 0.82rem;
       font-weight: 600;
     }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .stat-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .stat-val.open-c { color: #fca5a5; }
+    .stat-val.close-c { color: #86efac; }
     .grid-form {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -82,8 +99,8 @@
     button {
       border: none;
       border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
+      padding: 9px 14px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       transition: 0.15s ease;
@@ -91,6 +108,7 @@
     button:hover { opacity: 0.92; transform: translateY(-1px); }
     .btn-primary { background: var(--accent-2); color: #052e16; }
     .btn-secondary { background: var(--accent); color: #082f49; }
+    .btn-warn { background: var(--warn); color: #1c1917; }
     .btn-outline {
       background: transparent;
       color: var(--text);
@@ -133,6 +151,7 @@
       border-radius: 999px;
       font-weight: 700;
     }
+    .row-btns { display: flex; gap: 6px; }
     .manage-box {
       margin-top: 22px;
       background: var(--card);
@@ -158,6 +177,21 @@
       </div>
       <div id="dbStatus" class="badge">Local Storage Mode (جاهز للعمل)</div>
     </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">إجمالي الأعطال المسجلة</div>
+        <div id="statTotal" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">أعطال مفتوحة (OPEN)</div>
+        <div id="statOpen" class="stat-val open-c">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">أعطال مغلقة (Close)</div>
+        <div id="statClose" class="stat-val close-c">0</div>
+      </div>
+    </div>
 
     <form id="faultForm" class="grid-form">
       <div class="field">
@@ -230,6 +264,8 @@
           <option value="OPEN">OPEN</option>
           <option value="Close">Close</option>
         </select>
+        <select id="filterLoc"><option value="">كل المعدات</option></select>
+        <select id="filterActor"><option value="">كل الأسماء</option></select>
         <input type="text" id="searchInput" placeholder="بحث في المحطة أو العطل أو الاسم..." />
       </div>
       <div id="countBadge" class="badge">عدد السجلات: 0</div>
@@ -281,13 +317,13 @@
 
   <script>
     const DEFAULT_MASTER_DATA = {
-      zones: [
+      "zones": [
         "zone A", "zone B", "zone C", "zone D", "zone E", "zone F",
         "zone G", "zone H", "zone I", "zone J", "zone K", "zone L",
         "zone O1", "zone O2", "Zone O2'", "zone O3", "zone O4", "zone O5",
         "zone O6", "zone O8", "zone R", "zone S"
       ],
-      zoneStations: {
+      "zoneStations": {
         "zone A": ["A01", "A02", "A04", "A06", "A07", "A08", "A09", "A10", "A11", "A12", "A13", "A14", "A15"],
         "zone B": ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B09", "B10", "B11", "B12", "B13"],
         "zone C": ["C01", "C02", "C03"],
@@ -299,4 +335,174 @@
         "zone I": ["I01"],
         "zone J": ["J01", "J02"],
         "zone K": ["K01", "K02", "K03", "K04", "K05", "K06", "K07", "K08", "K09", "K10"],
-        "zone L": ["L01.1", "L01.2", "L02", "L03", "L04", "L05", "L06", "L07.1", "L07.2", "L08", "L09", "L10", "L11", "L1
+        "zone L": ["L01.1", "L01.2", "L02", "L03", "L04", "L05", "L06", "L07.1", "L07.2", "L08", "L09", "L10", "L11", "L12", "L13", "L14.1", "L14.2", "L14.3", "L14.4", "Lifting-17S", "Lifting-1A", "Lifting-1B", "Lifting-2A", "Lifting-2B", "Lifting-57S", "Lifting-8S"],
+        "zone O1": ["O1-1-P1", "O1-2-P2", "O1-2-P2-B1", "O1-3-P3", "O1-4-P4", "O1-4-P4-B2", "O1-5-P5", "O1-5-P5-B3", "O1-5-P6", "O1-5-P7", "O1-6-P10", "O1-6-P10-B5", "O1-6-P8", "O1-6-P9", "O1-6-P9-B4", "O1-7-P11", "O1-7-P11-B7", "O1-7-P12", "O1-7-P12-B6", "O1-7-P13", "O1-8-P14", "O1-8-P15", "O1-8-P15-B9", "O1-8-P16", "O1-8-P16-B8", "O1-9-P17-B10"],
+        "zone O2": ["O2-1-P1", "O2-2-P3", "O2-2-P3-B2", "O2-2-P4", "O2-3-P5", "O2-3-P6", "O2-3-P6-B3", "O2-4-P7", "O2-4-P8", "O2-4-P9", "O2-4-P9-B4", "O2-5-P10", "O2-5-P10-B5", "O2-5-P11", "O2-5-P12", "O2-6-P13", "O2-6-P13-B7", "O2-6-P14", "O2-6-P14-B6", "O2-6-P15", "O2-7-P17-B8", "O2-7-P19-B9"],
+        "Zone O2'": ["O2'-1-P2-B1", "O2'-3-P4", "O2'-4-P5"],
+        "zone O3": ["O3-1-P1", "O3-1-P2", "O3-1-P3", "O3-2-P4", "O3-3-P5", "O3-3-P6", "O3-4-P7", "O3-5-P8", "O3-6-P10", "O3-6-P9", "O3-7-P11", "O3-7-P12", "O3-7-P13", "O3-7-P14", "O3-7-P15", "O3-7-P16"],
+        "zone O4": ["O4-10-P19", "O4-10-P20", "O4-10-P21", "O4-10-P22", "O4-1-P1", "O4-1-P2", "O4-1-P3", "O4-1-P4", "O4-1-P5", "O4-2-P6", "O4-2-P7", "O4-2-P8", "O4-3-P9", "O4-4-P10", "O4-5-P11", "O4-6-P12", "O4-7-P13", "O4-8-P14", "O4-9-P15", "O4-9-P16", "O4-9-P17", "O4-9-P18"],
+        "zone O5": ["O5-1-P1", "O5-2-P2", "O5-3-P4", "O5-3-P5", "O5-3-P6", "O5-4-P7", "O5-4-P8", "O5-5-P10", "O5-5-P9", "O5-6-P11", "O5-6-P12", "O5-7-P13", "O5-8-P14"],
+        "zone O6": ["O6-1-P1", "O6-2-P2", "O6-3-P3", "O6-3-P4", "O6-3-P5", "O6-3-P6", "O6-3-P7"],
+        "zone O8": ["O8-10-P14", "O8-1-P1", "O8-2-P2", "O8-3-P3", "O8-4-P4", "O8-5-P5", "O8-6-P6", "O8-7-P7", "O8-8-P10", "O8-8-P11", "O8-8-P12", "O8-8-P8", "O8-8-P9", "O8-9-P13"],
+        "zone R": ["R01", "R02", "R03*", "R03-A", "R03-B", "R04", "R05-A", "R05-B", "R05-C", "R05-D", "R05-E", "R05-F", "R05-G", "R05-H", "R05-I", "R05-J1", "R05-J2", "R05-K", "R06", "R07", "R08-A", "R08-B", "R08-C", "R08-D", "R08-E", "R08-F1", "R08-F2", "R08-F3", "R09-A", "R09-B", "R09-C", "R10", "R11", "R12-A", "R12-B"],
+        "zone S": ["S01-A", "S01-B", "S02-A", "S02-B", "S03", "S04", "S05-A", "S05-B", "S06", "S07-A", "S07-B", "S08", "S09-A", "S09-B", "S09-C", "S09-D", "S09-E", "S09-F"]
+      },
+      "locations": [
+        "Actuator", "Crane", "Fit", "Level Transmitter", "PIT", "Plc Panel",
+        "pneumatic valve", "Priming", "SS", "Temp", "Ups", "VFD", "W.H",
+        "PUMP 1", "PUMP 2", "PUMP 3", "PUMP 4", "PUMP 5", "PUMP 6",
+        "PUMP 7", "PUMP 8", "PUMP 9", "PUMP 10", "PUMP 11", "PUMP 12"
+      ],
+      "statuses": ["OPEN", "Close"],
+      "problemKinds": ["Hard wire", "SPARE PART", "VENDOR"],
+      "actors": [
+        "محمود حمدان", "احمد نور الدين", "محمد حسنى", "حاتم حمدان",
+        "عبد الرحمن حمدى", "محمد قاسم", "عبد الرحمن جمال", "احمد على",
+        "محمد توفيق", "يوسف الزناتى", "محمود عبد الرحمن", "احمد سليمان",
+        "حسن صبرى", "محمود الشرقاوى"
+      ],
+      "lastActions": ["Done", "WAITING", "FAIL"]
+    };
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    let db = null;
+    const isFirebaseConfigured = !firebaseConfig.apiKey.startsWith("YOUR_");
+    if (isFirebaseConfigured && window.firebase) {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      document.getElementById("dbStatus").textContent = "Firebase Realtime Connected";
+    }
+
+    function loadMasterData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("inc_master_data_v3"));
+        if (saved && Array.isArray(saved.zones) && saved.zones.length > 0 && saved.zoneStations) {
+          return saved;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_MASTER_DATA));
+    }
+
+    let masterData = loadMasterData();
+    let faults = [];
+    try {
+      faults = JSON.parse(localStorage.getItem("inc_faults")) || [];
+    } catch (e) {
+      faults = [];
+    }
+
+    const els = {
+      date: document.getElementById("date"),
+      endDate: document.getElementById("endDate"),
+      zoneSelect: document.getElementById("zoneSelect"),
+      stationSelect: document.getElementById("stationSelect"),
+      locSelect: document.getElementById("locSelect"),
+      statusSelect: document.getElementById("statusSelect"),
+      kindSelect: document.getElementById("kindSelect"),
+      actorSelect: document.getElementById("actorSelect"),
+      lastActionSelect: document.getElementById("lastActionSelect"),
+      issueInput: document.getElementById("issueInput"),
+      descInput: document.getElementById("descInput"),
+      faultForm: document.getElementById("faultForm"),
+      faultsTableBody: document.getElementById("faultsTableBody"),
+      filterZone: document.getElementById("filterZone"),
+      filterStatus: document.getElementById("filterStatus"),
+      filterLoc: document.getElementById("filterLoc"),
+      filterActor: document.getElementById("filterActor"),
+      searchInput: document.getElementById("searchInput"),
+      countBadge: document.getElementById("countBadge"),
+      statTotal: document.getElementById("statTotal"),
+      statOpen: document.getElementById("statOpen"),
+      statClose: document.getElementById("statClose"),
+      exportBtn: document.getElementById("exportBtn"),
+      targetList: document.getElementById("targetList"),
+      newListValue: document.getElementById("newListValue"),
+      addListItemBtn: document.getElementById("addListItemBtn")
+    };
+
+    function populateSelect(selectEl, items, placeholder) {
+      const prevVal = selectEl.value;
+      selectEl.innerHTML = "";
+      if (placeholder) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = placeholder;
+        selectEl.appendChild(opt);
+      }
+      (items || []).forEach(function (item) {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        selectEl.appendChild(opt);
+      });
+      if (prevVal && Array.from(selectEl.options).some(function (o) { return o.value === prevVal; })) {
+        selectEl.value = prevVal;
+      }
+    }
+
+    function updateStationsForZone(zone) {
+      const stations = (masterData.zoneStations && masterData.zoneStations[zone]) || [];
+      populateSelect(els.stationSelect, stations, stations.length ? null : "لا توجد محطات");
+    }
+
+    function renderAllDropdowns() {
+      populateSelect(els.zoneSelect, masterData.zones);
+      populateSelect(els.filterZone, masterData.zones, "كل الـ Zones");
+      populateSelect(els.locSelect, masterData.locations);
+      populateSelect(els.filterLoc, masterData.locations, "كل المعدات");
+      populateSelect(els.statusSelect, masterData.statuses);
+      populateSelect(els.kindSelect, masterData.problemKinds);
+      populateSelect(els.actorSelect, masterData.actors);
+      populateSelect(els.filterActor, masterData.actors, "كل الأسماء");
+      populateSelect(els.lastActionSelect, masterData.lastActions);
+      updateStationsForZone(els.zoneSelect.value || masterData.zones[0]);
+    }
+
+    function saveMasterData() {
+      localStorage.setItem("inc_master_data_v3", JSON.stringify(masterData));
+      if (db) db.ref("masterData").set(masterData);
+    }
+
+    function saveFaults() {
+      localStorage.setItem("inc_faults", JSON.stringify(faults));
+      if (db) db.ref("faults").set(faults);
+    }
+
+    function updateStats() {
+      const openCount = faults.filter(function (f) { return f.statues === "OPEN"; }).length;
+      const closeCount = faults.filter(function (f) { return f.statues === "Close"; }).length;
+      els.statTotal.textContent = faults.length;
+      els.statOpen.textContent = openCount;
+      els.statClose.textContent = closeCount;
+    }
+
+    function renderTable() {
+      updateStats();
+      const zFilter = els.filterZone.value;
+      const sFilter = els.filterStatus.value;
+      const lFilter = els.filterLoc.value;
+      const aFilter = els.filterActor.value;
+      const q = els.searchInput.value.trim().toLowerCase();
+
+      const filtered = faults.filter(function (f) {
+        if (zFilter && f.zone !== zFilter) return false;
+        if (sFilter && f.statues !== sFilter) return false;
+        if (lFilter && f.loc !== lFilter) return false;
+        if (aFilter && f.actingBy !== aFilter) return false;
+        if (q) {
+          const hay = [f.station, f.zone, f.loc, f.issue, f.actingBy, f.description].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      els.countBadge.textContent = "عدد السجلات
