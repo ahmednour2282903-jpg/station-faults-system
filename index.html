@@ -1,142 +1,344 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INC System - Fault & Operations Log</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>INC System - Instrumentation & Control</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #162032;
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #0f172a;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #22c55e;
       --danger: #ef4444;
       --warn: #f59e0b;
-      --border: #334155;
+      --border: #26334d;
     }
-    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; }
-    body {
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
       background: var(--bg);
       color: var(--text);
-      padding: 20px;
+      overflow-x: hidden;
     }
-    .container { max-width: 1320px; margin: 0 auto; }
+
+    /* ================= LOGIN SCREEN ================= */
+    #loginScreen {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at top, #172554 0%, #0b1120 70%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .login-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.14);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+    .login-card h2 {
+      margin: 0 0 6px;
+      text-align: center;
+      font-size: 1.4rem;
+      color: var(--text);
+    }
+    .login-card p {
+      margin: 0 0 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .login-error {
+      display: none;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    /* ================= MAIN APP ================= */
+    #appScreen {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      padding: 12px;
+    }
+    .container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       background: var(--card);
-      padding: 18px 22px;
-      border-radius: 12px;
+      padding: 16px 20px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    header h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
-    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .side-photo-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      border: 2px solid var(--accent);
+      background: var(--card-2);
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .side-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .side-photo-placeholder {
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--accent);
+      padding: 4px;
+      line-height: 1.2;
+      font-weight: 600;
+    }
+    .side-photo-badge {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 17, 32, 0.82);
+      color: #fff;
+      font-size: 0.62rem;
+      text-align: center;
+      padding: 2px 0;
+    }
+    .header-titles h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--accent);
+      letter-spacing: 0.3px;
+    }
+    .supervisors-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .sup-pill {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
     .badge {
-      background: rgba(56, 189, 248, 0.15);
+      background: rgba(56, 189, 248, 0.14);
       color: var(--accent);
       border: 1px solid rgba(56, 189, 248, 0.35);
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
     }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-    }
-    .stat-label { font-size: 0.8rem; color: var(--muted); }
-    .stat-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
-    .stat-val.open-c { color: #fca5a5; }
-    .stat-val.close-c { color: #86efac; }
+
+    /* ================= FORM & SEARCHABLE COMBOBOX ================= */
     .grid-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
       background: var(--card);
-      padding: 20px;
-      border-radius: 12px;
+      padding: 18px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
-    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
     .field.full { grid-column: 1 / -1; }
-    label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
     input, select, textarea {
+      width: 100%;
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
+      border-radius: 9px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
       outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min-height: 75px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+
+    /* Custom Searchable Dropdown List */
+    .combo-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      background: #17223b;
+      border: 1px solid var(--accent);
+      border-radius: 9px;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    .combo-dropdown.open { display: block; }
+    .combo-item {
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .combo-item:hover, .combo-item.active {
+      background: rgba(56, 189, 248, 0.22);
+      color: #fff;
+    }
+    .combo-empty {
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
     .actions {
       grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      justify-content: flex-start;
-      padding-top: 6px;
+      padding-top: 4px;
     }
     button {
       border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
       transition: 0.15s ease;
     }
-    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    button:hover { opacity: 0.92; }
     .btn-primary { background: var(--accent-2); color: #052e16; }
     .btn-secondary { background: var(--accent); color: #082f49; }
-    .btn-warn { background: var(--warn); color: #1c1917; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
     .btn-outline {
       background: transparent;
       color: var(--text);
       border: 1px solid var(--border);
     }
+
+    /* ================= TOOLBAR & TABLE ================= */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
     }
-    .filters { display: flex; flex-wrap: wrap; gap: 10px; }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+    .filters select, .filters input {
+      width: auto;
+      min-width: 160px;
+      flex: 1;
+    }
     .table-wrap {
+      width: 100%;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
     th, td {
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
-      text-align: right;
+      text-align: left;
       white-space: nowrap;
     }
-    th { background: var(--card-2); color: var(--accent); font-weight: 700; }
+    th {
+      background: var(--card-2);
+      color: var(--accent);
+      font-weight: 700;
+    }
     .status-open {
       background: rgba(239, 68, 68, 0.18);
       color: #fca5a5;
@@ -151,13 +353,12 @@
       border-radius: 999px;
       font-weight: 700;
     }
-    .row-btns { display: flex; gap: 6px; }
     .manage-box {
-      margin-top: 22px;
+      margin-top: 16px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
+      border-radius: 14px;
+      padding: 16px;
     }
     .manage-row {
       display: flex;
@@ -165,148 +366,215 @@
       gap: 10px;
       margin-top: 10px;
     }
-    .hint { color: var(--muted); font-size: 0.82rem; }
+    .manage-row select, .manage-row input {
+      flex: 1;
+      min-width: 180px;
+    }
+    .hint { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+
+    /* ================= FULL-SCREEN MOBILE OPTIMIZATION ================= */
+    @media (max-width: 768px) {
+      #appScreen {
+        padding: 0;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      header, .grid-form, .table-wrap, .manage-box {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        margin-bottom: 10px;
+      }
+      header {
+        padding: 14px;
+      }
+      .grid-form {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+      .toolbar {
+        padding: 0 12px;
+      }
+      .filters {
+        flex-direction: column;
+        width: 100%;
+      }
+      .filters select, .filters input {
+        width: 100%;
+      }
+      .actions button {
+        flex: 1 1 100%;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>INC System — Instrumentation &amp; Control Log</h1>
-        <p>تسجيل الأعطال والمتابعة اليومية — قوائم ثابتة مرتبطة بالـ Zones والمحطات</p>
-      </div>
-      <div id="dbStatus" class="badge">Local Storage Mode (جاهز للعمل)</div>
-    </header>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">إجمالي الأعطال المسجلة</div>
-        <div id="statTotal" class="stat-val">0</div>
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div id="loginScreen">
+    <form id="loginForm" class="login-card">
+      <div class="login-logo">INC</div>
+      <h2>INC System Login</h2>
+      <p>Instrumentation &amp; Control Operations Portal</p>
+      <div id="loginError" class="login-error">Invalid User Name or Password</div>
+      <div class="field" style="margin-bottom: 14px;">
+        <label for="loginUser">User Name</label>
+        <input type="text" id="loginUser" placeholder="Enter User Name" autocomplete="username" required />
       </div>
-      <div class="stat-card">
-        <div class="stat-label">أعطال مفتوحة (OPEN)</div>
-        <div id="statOpen" class="stat-val open-c">0</div>
+      <div class="field" style="margin-bottom: 18px;">
+        <label for="loginPass">Password</label>
+        <input type="password" id="loginPass" placeholder="Enter Password" autocomplete="current-password" required />
       </div>
-      <div class="stat-card">
-        <div class="stat-label">أعطال مغلقة (Close)</div>
-        <div id="statClose" class="stat-val close-c">0</div>
-      </div>
-    </div>
-
-    <form id="faultForm" class="grid-form">
-      <div class="field">
-        <label for="date">DATE (تاريخ البداية)</label>
-        <input type="date" id="date" required />
-      </div>
-
-      <div class="field">
-        <label for="endDate">End Date (تاريخ الانتهاء)</label>
-        <input type="date" id="endDate" />
-      </div>
-
-      <div class="field">
-        <label for="zoneSelect">Zone (المنطقة)</label>
-        <select id="zoneSelect" required></select>
-      </div>
-
-      <div class="field">
-        <label for="stationSelect">Station (المحطة)</label>
-        <select id="stationSelect" required></select>
-      </div>
-
-      <div class="field">
-        <label for="locSelect">Location / Equipment (المعدة)</label>
-        <select id="locSelect" required></select>
-      </div>
-
-      <div class="field">
-        <label for="statusSelect">Status (الحالة)</label>
-        <select id="statusSelect" required></select>
-      </div>
-
-      <div class="field">
-        <label for="kindSelect">Kind of Problem (نوع العطل)</label>
-        <select id="kindSelect" required></select>
-      </div>
-
-      <div class="field">
-        <label for="actorSelect">Acting By (القائم بالإجراء)</label>
-        <select id="actorSelect" required></select>
-      </div>
-
-      <div class="field">
-        <label for="lastActionSelect">Last Action (آخر إجراء)</label>
-        <select id="lastActionSelect" required></select>
-      </div>
-
-      <div class="field full">
-        <label for="issueInput">Issue (تفاصيل العطل)</label>
-        <textarea id="issueInput" placeholder="اكتب تفاصيل العطل هنا..." required></textarea>
-      </div>
-
-      <div class="field full">
-        <label for="descInput">Description (الوصف / الملاحظات الفنية)</label>
-        <textarea id="descInput" placeholder="أضف أي تفاصيل إضافية أو ملاحظات..."></textarea>
-      </div>
-
-      <div class="actions">
-        <button type="submit" class="btn-primary">حفظ السجل</button>
-        <button type="button" id="exportBtn" class="btn-secondary">تصدير إلى Excel (CSV)</button>
-        <button type="reset" class="btn-outline" id="resetBtn">تفريغ الحقول</button>
-      </div>
+      <button type="submit" class="btn-secondary" style="width: 100%; padding: 12px;">Sign In</button>
     </form>
+  </div>
 
-    <div class="toolbar">
-      <div class="filters">
-        <select id="filterZone"><option value="">كل الـ Zones</option></select>
-        <select id="filterStatus">
-          <option value="">كل الحالات</option>
-          <option value="OPEN">OPEN</option>
-          <option value="Close">Close</option>
-        </select>
-        <select id="filterLoc"><option value="">كل المعدات</option></select>
-        <select id="filterActor"><option value="">كل الأسماء</option></select>
-        <input type="text" id="searchInput" placeholder="بحث في المحطة أو العطل أو الاسم..." />
+  <!-- ================= MAIN APPLICATION SCREEN ================= -->
+  <div id="appScreen">
+    <div class="container">
+      <header>
+        <div class="header-left">
+          <label class="side-photo-wrap" for="photoUploadInput" title="Click to upload/change side photo">
+            <img id="sidePhotoImg" alt="Side Photo" style="display:none;" />
+            <div id="sidePhotoPlaceholder" class="side-photo-placeholder">+ Add<br>Photo</div>
+            <div class="side-photo-badge">Change</div>
+          </label>
+          <input type="file" id="photoUploadInput" accept="image/*" style="display:none;" />
+
+          <div class="header-titles">
+            <h1>INC System — Instrumentation &amp; Control Log</h1>
+            <div class="supervisors-bar">
+              <span class="sup-pill">Supervisor: Eng. Mahmoud Hamdan</span>
+              <span class="sup-pill">Supervisor: Eng. Ahmed Nour</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div id="dbStatus" class="badge">Local Storage Ready</div>
+          <button type="button" id="logoutBtn" class="btn-danger">Logout</button>
+        </div>
+      </header>
+
+      <form id="faultForm" class="grid-form" autocomplete="off">
+        <div class="field">
+          <label for="date">DATE (Start Date)</label>
+          <input type="date" id="date" required />
+        </div>
+
+        <div class="field">
+          <label for="endDate">End Date</label>
+          <input type="date" id="endDate" />
+        </div>
+
+        <div class="field">
+          <label for="zoneInput">Zone (Type to search or select)</label>
+          <input type="text" id="zoneInput" placeholder="Select or search Zone..." required />
+          <div id="zoneDropdown" class="combo-dropdown"></div>
+        </div>
+
+        <div class="field">
+          <label for="stationInput">Station (Type to search or select)</label>
+          <input type="text" id="stationInput" placeholder="Select or search Station..." required />
+          <div id="stationDropdown" class="combo-dropdown"></div>
+        </div>
+
+        <div class="field">
+          <label for="locInput">Location / Equipment</label>
+          <input type="text" id="locInput" placeholder="Select or search Equipment..." required />
+          <div id="locDropdown" class="combo-dropdown"></div>
+        </div>
+
+        <div class="field">
+          <label for="statusSelect">Status</label>
+          <select id="statusSelect" required></select>
+        </div>
+
+        <div class="field">
+          <label for="kindSelect">Kind of Problem</label>
+          <select id="kindSelect" required></select>
+        </div>
+
+        <div class="field">
+          <label for="actorInput">Acting By</label>
+          <input type="text" id="actorInput" placeholder="Select or search Technician..." required />
+          <div id="actorDropdown" class="combo-dropdown"></div>
+        </div>
+
+        <div class="field">
+          <label for="lastActionSelect">Last Action</label>
+          <select id="lastActionSelect" required></select>
+        </div>
+
+        <div class="field full">
+          <label for="issueInput">Issue Details</label>
+          <textarea id="issueInput" placeholder="Enter fault details in English..." required></textarea>
+        </div>
+
+        <div class="field full">
+          <label for="descInput">Description / Technical Notes</label>
+          <textarea id="descInput" placeholder="Enter action taken or technical notes in English..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Save Record</button>
+          <button type="button" id="exportBtn" class="btn-secondary">Export to Excel (CSV)</button>
+          <button type="button" id="clearFormBtn" class="btn-outline">Clear Fields</button>
+        </div>
+      </form>
+
+      <div class="toolbar">
+        <div class="filters">
+          <select id="filterZone"><option value="">All Zones</option></select>
+          <select id="filterStatus">
+            <option value="">All Statuses</option>
+            <option value="OPEN">OPEN</option>
+            <option value="Close">Close</option>
+          </select>
+          <input type="text" id="searchInput" placeholder="Search Station, Zone, Equipment, Issue, Technician..." />
+        </div>
+        <div id="countBadge" class="badge">Records: 0</div>
       </div>
-      <div id="countBadge" class="badge">عدد السجلات: 0</div>
-    </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>DATE</th>
-            <th>End Date</th>
-            <th>Zone</th>
-            <th>Station</th>
-            <th>loc</th>
-            <th>issue</th>
-            <th>statues</th>
-            <th>Kind of proplem</th>
-            <th>DISCRIPTION</th>
-            <th>acting by</th>
-            <th>Last Action</th>
-            <th>تحكم</th>
-          </tr>
-        </thead>
-        <tbody id="faultsTableBody"></tbody>
-      </table>
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>DATE</th>
+              <th>End Date</th>
+              <th>Zone</th>
+              <th>Station</th>
+              <th>loc</th>
+              <th>issue</th>
+              <th>statues</th>
+              <th>Kind of proplem</th>
+              <th>DISCRIPTION</th>
+              <th>acting by</th>
+              <th>Last Action</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="faultsTableBody"></tbody>
+        </table>
+      </div>
 
-    <div class="manage-box">
-      <strong>إضافة عنصر جديد للقوائم الثابتة (Master Lists)</strong>
-      <div class="hint">لو ظهر اسم فني جديد أو معدة أو حالة جديدة وحابب تضيفها للقوائم بشكل دائم:</div>
-      <div class="manage-row">
-        <select id="targetList">
-          <option value="actors">Acting By (الأسماء)</option>
-          <option value="locations">Location / Equipment (المعدات)</option>
-          <option value="problemKinds">Kind of Problem (أنواع الأعطال)</option>
-          <option value="lastActions">Last Action (آخر إجراء)</option>
-          <option value="statuses">Status (الحالات)</option>
-        </select>
-        <input type="text" id="newListValue" placeholder="اكتب القيمة الجديدة..." />
-        <button type="button" id="addListItemBtn" class="btn-secondary">إضافة للقائمة</button>
+      <div class="manage-box">
+        <strong>Add New Item to Master Lists</strong>
+        <div class="hint">Add a new technician, equipment, problem type, or action permanently to the dropdowns:</div>
+        <div class="manage-row">
+          <select id="targetList">
+            <option value="actors">Acting By (Technicians)</option>
+            <option value="locations">Location / Equipment</option>
+            <option value="problemKinds">Kind of Problem</option>
+            <option value="lastActions">Last Action</option>
+            <option value="statuses">Status</option>
+          </select>
+          <input type="text" id="newListValue" placeholder="Enter new item in English..." />
+          <button type="button" id="addListItemBtn" class="btn-secondary">Add to List</button>
+        </div>
       </div>
     </div>
   </div>
@@ -316,14 +584,97 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
+    // =========================================================================
+    // 1) LOGIN AUTHENTICATION (User: Ahmed / Pass: 1212)
+    // =========================================================================
+    const VALID_USER = "Ahmed";
+    const VALID_PASS = "1212";
+
+    const loginScreen = document.getElementById("loginScreen");
+    const appScreen = document.getElementById("appScreen");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+
+    function showApp() {
+      loginScreen.style.display = "none";
+      appScreen.style.display = "block";
+    }
+
+    function showLogin() {
+      appScreen.style.display = "none";
+      loginScreen.style.display = "flex";
+    }
+
+    if (sessionStorage.getItem("inc_logged_in") === "true") {
+      showApp();
+    } else {
+      showLogin();
+    }
+
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value.trim();
+      if (u === VALID_USER && p === VALID_PASS) {
+        sessionStorage.setItem("inc_logged_in", "true");
+        loginError.style.display = "none";
+        showApp();
+      } else {
+        loginError.style.display = "block";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+      sessionStorage.removeItem("inc_logged_in");
+      document.getElementById("loginPass").value = "";
+      showLogin();
+    });
+
+    // =========================================================================
+    // 2) SIDE PHOTO UPLOAD & STORAGE
+    // =========================================================================
+    const photoUploadInput = document.getElementById("photoUploadInput");
+    const sidePhotoImg = document.getElementById("sidePhotoImg");
+    const sidePhotoPlaceholder = document.getElementById("sidePhotoPlaceholder");
+
+    function loadSavedPhoto() {
+      const savedPhoto = localStorage.getItem("inc_side_photo");
+      if (savedPhoto) {
+        sidePhotoImg.src = savedPhoto;
+        sidePhotoImg.style.display = "block";
+        sidePhotoPlaceholder.style.display = "none";
+      }
+    }
+
+    photoUploadInput.addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const dataUrl = ev.target.result;
+        try {
+          localStorage.setItem("inc_side_photo", dataUrl);
+        } catch (err) {}
+        sidePhotoImg.src = dataUrl;
+        sidePhotoImg.style.display = "block";
+        sidePhotoPlaceholder.style.display = "none";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    loadSavedPhoto();
+
+    // =========================================================================
+    // 3) MASTER DATA FROM EXCEL SHEET (All English)
+    // =========================================================================
     const DEFAULT_MASTER_DATA = {
-      "zones": [
+      zones: [
         "zone A", "zone B", "zone C", "zone D", "zone E", "zone F",
         "zone G", "zone H", "zone I", "zone J", "zone K", "zone L",
         "zone O1", "zone O2", "Zone O2'", "zone O3", "zone O4", "zone O5",
         "zone O6", "zone O8", "zone R", "zone S"
       ],
-      "zoneStations": {
+      zoneStations: {
         "zone A": ["A01", "A02", "A04", "A06", "A07", "A08", "A09", "A10", "A11", "A12", "A13", "A14", "A15"],
         "zone B": ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B09", "B10", "B11", "B12", "B13"],
         "zone C": ["C01", "C02", "C03"],
@@ -347,23 +698,26 @@
         "zone R": ["R01", "R02", "R03*", "R03-A", "R03-B", "R04", "R05-A", "R05-B", "R05-C", "R05-D", "R05-E", "R05-F", "R05-G", "R05-H", "R05-I", "R05-J1", "R05-J2", "R05-K", "R06", "R07", "R08-A", "R08-B", "R08-C", "R08-D", "R08-E", "R08-F1", "R08-F2", "R08-F3", "R09-A", "R09-B", "R09-C", "R10", "R11", "R12-A", "R12-B"],
         "zone S": ["S01-A", "S01-B", "S02-A", "S02-B", "S03", "S04", "S05-A", "S05-B", "S06", "S07-A", "S07-B", "S08", "S09-A", "S09-B", "S09-C", "S09-D", "S09-E", "S09-F"]
       },
-      "locations": [
+      locations: [
         "Actuator", "Crane", "Fit", "Level Transmitter", "PIT", "Plc Panel",
         "pneumatic valve", "Priming", "SS", "Temp", "Ups", "VFD", "W.H",
         "PUMP 1", "PUMP 2", "PUMP 3", "PUMP 4", "PUMP 5", "PUMP 6",
         "PUMP 7", "PUMP 8", "PUMP 9", "PUMP 10", "PUMP 11", "PUMP 12"
       ],
-      "statuses": ["OPEN", "Close"],
-      "problemKinds": ["Hard wire", "SPARE PART", "VENDOR"],
-      "actors": [
-        "محمود حمدان", "احمد نور الدين", "محمد حسنى", "حاتم حمدان",
-        "عبد الرحمن حمدى", "محمد قاسم", "عبد الرحمن جمال", "احمد على",
-        "محمد توفيق", "يوسف الزناتى", "محمود عبد الرحمن", "احمد سليمان",
-        "حسن صبرى", "محمود الشرقاوى"
+      statuses: ["OPEN", "Close"],
+      problemKinds: ["Hard wire", "SPARE PART", "VENDOR"],
+      actors: [
+        "Mahmoud Hamdan", "Ahmed Noureldin", "Mohamed Hosny", "Hatem Hamdan",
+        "Abdelrahman Hamdy", "Mohamed Kassem", "Abdelrahman Gamal", "Ahmed Ali",
+        "Mohamed Tawfik", "Youssef El-Zanaty", "Mahmoud Abdelrahman", "Ahmed Soliman",
+        "Hassan Sabry", "Mahmoud El-Sharkawy"
       ],
-      "lastActions": ["Done", "WAITING", "FAIL"]
+      lastActions: ["Done", "WAITING", "FAIL"]
     };
 
+    // =========================================================================
+    // 4) FIREBASE CONFIG (Replace with your project credentials if needed)
+    // =========================================================================
     const firebaseConfig = {
       apiKey: "YOUR_API_KEY",
       authDomain: "YOUR_PROJECT.firebaseapp.com",
@@ -379,12 +733,12 @@
     if (isFirebaseConfigured && window.firebase) {
       firebase.initializeApp(firebaseConfig);
       db = firebase.database();
-      document.getElementById("dbStatus").textContent = "Firebase Realtime Connected";
+      document.getElementById("dbStatus").textContent = "Firebase Connected";
     }
 
     function loadMasterData() {
       try {
-        const saved = JSON.parse(localStorage.getItem("inc_master_data_v3"));
+        const saved = JSON.parse(localStorage.getItem("inc_master_data_en_v1"));
         if (saved && Array.isArray(saved.zones) && saved.zones.length > 0 && saved.zoneStations) {
           return saved;
         }
@@ -400,15 +754,67 @@
       faults = [];
     }
 
+    // =========================================================================
+    // 5) SEARCHABLE COMBOBOX HELPER (Works smoothly on Mobile & Desktop)
+    // =========================================================================
+    function setupSearchableInput(inputEl, dropdownEl, getItemsFn, onSelectFn) {
+      function renderList(filterText) {
+        const items = getItemsFn() || [];
+        const q = (filterText || "").trim().toLowerCase();
+        const matches = q ? items.filter(function (it) { return it.toLowerCase().includes(q); }) : items;
+
+        dropdownEl.innerHTML = "";
+        if (matches.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "combo-empty";
+          empty.textContent = "No matching items";
+          dropdownEl.appendChild(empty);
+        } else {
+          matches.forEach(function (item) {
+            const div = document.createElement("div");
+            div.className = "combo-item";
+            div.textContent = item;
+            div.addEventListener("mousedown", function (e) {
+              e.preventDefault();
+              inputEl.value = item;
+              dropdownEl.classList.remove("open");
+              if (onSelectFn) onSelectFn(item);
+            });
+            dropdownEl.appendChild(div);
+          });
+        }
+        dropdownEl.classList.add("open");
+      }
+
+      inputEl.addEventListener("focus", function () {
+        renderList("");
+      });
+      inputEl.addEventListener("click", function () {
+        renderList("");
+      });
+      inputEl.addEventListener("input", function () {
+        renderList(inputEl.value);
+      });
+      inputEl.addEventListener("blur", function () {
+        setTimeout(function () {
+          dropdownEl.classList.remove("open");
+        }, 160);
+      });
+    }
+
     const els = {
       date: document.getElementById("date"),
       endDate: document.getElementById("endDate"),
-      zoneSelect: document.getElementById("zoneSelect"),
-      stationSelect: document.getElementById("stationSelect"),
-      locSelect: document.getElementById("locSelect"),
+      zoneInput: document.getElementById("zoneInput"),
+      zoneDropdown: document.getElementById("zoneDropdown"),
+      stationInput: document.getElementById("stationInput"),
+      stationDropdown: document.getElementById("stationDropdown"),
+      locInput: document.getElementById("locInput"),
+      locDropdown: document.getElementById("locDropdown"),
       statusSelect: document.getElementById("statusSelect"),
       kindSelect: document.getElementById("kindSelect"),
-      actorSelect: document.getElementById("actorSelect"),
+      actorInput: document.getElementById("actorInput"),
+      actorDropdown: document.getElementById("actorDropdown"),
       lastActionSelect: document.getElementById("lastActionSelect"),
       issueInput: document.getElementById("issueInput"),
       descInput: document.getElementById("descInput"),
@@ -416,21 +822,78 @@
       faultsTableBody: document.getElementById("faultsTableBody"),
       filterZone: document.getElementById("filterZone"),
       filterStatus: document.getElementById("filterStatus"),
-      filterLoc: document.getElementById("filterLoc"),
-      filterActor: document.getElementById("filterActor"),
       searchInput: document.getElementById("searchInput"),
       countBadge: document.getElementById("countBadge"),
-      statTotal: document.getElementById("statTotal"),
-      statOpen: document.getElementById("statOpen"),
-      statClose: document.getElementById("statClose"),
       exportBtn: document.getElementById("exportBtn"),
+      clearFormBtn: document.getElementById("clearFormBtn"),
       targetList: document.getElementById("targetList"),
       newListValue: document.getElementById("newListValue"),
       addListItemBtn: document.getElementById("addListItemBtn")
     };
 
+    function getAllStationsFlat() {
+      const all = [];
+      Object.values(masterData.zoneStations || {}).forEach(function (arr) {
+        arr.forEach(function (st) {
+          if (!all.includes(st)) all.push(st);
+        });
+      });
+      return all;
+    }
+
+    function findZoneForStation(station) {
+      const entries = Object.entries(masterData.zoneStations || {});
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i][1].includes(station)) return entries[i][0];
+      }
+      return "";
+    }
+
+    setupSearchableInput(
+      els.zoneInput,
+      els.zoneDropdown,
+      function () { return masterData.zones; },
+      function (selectedZone) {
+        const stList = masterData.zoneStations[selectedZone] || [];
+        if (els.stationInput.value && !stList.includes(els.stationInput.value)) {
+          els.stationInput.value = "";
+        }
+      }
+    );
+
+    setupSearchableInput(
+      els.stationInput,
+      els.stationDropdown,
+      function () {
+        const z = els.zoneInput.value.trim();
+        if (z && masterData.zoneStations[z]) {
+          return masterData.zoneStations[z];
+        }
+        return getAllStationsFlat();
+      },
+      function (selectedStation) {
+        if (!els.zoneInput.value.trim()) {
+          const autoZone = findZoneForStation(selectedStation);
+          if (autoZone) els.zoneInput.value = autoZone;
+        }
+      }
+    );
+
+    setupSearchableInput(
+      els.locInput,
+      els.locDropdown,
+      function () { return masterData.locations; },
+      null
+    );
+
+    setupSearchableInput(
+      els.actorInput,
+      els.actorDropdown,
+      function () { return masterData.actors; },
+      null
+    );
+
     function populateSelect(selectEl, items, placeholder) {
-      const prevVal = selectEl.value;
       selectEl.innerHTML = "";
       if (placeholder) {
         const opt = document.createElement("option");
@@ -444,31 +907,17 @@
         opt.textContent = item;
         selectEl.appendChild(opt);
       });
-      if (prevVal && Array.from(selectEl.options).some(function (o) { return o.value === prevVal; })) {
-        selectEl.value = prevVal;
-      }
     }
 
-    function updateStationsForZone(zone) {
-      const stations = (masterData.zoneStations && masterData.zoneStations[zone]) || [];
-      populateSelect(els.stationSelect, stations, stations.length ? null : "لا توجد محطات");
-    }
-
-    function renderAllDropdowns() {
-      populateSelect(els.zoneSelect, masterData.zones);
-      populateSelect(els.filterZone, masterData.zones, "كل الـ Zones");
-      populateSelect(els.locSelect, masterData.locations);
-      populateSelect(els.filterLoc, masterData.locations, "كل المعدات");
+    function renderSelects() {
+      populateSelect(els.filterZone, masterData.zones, "All Zones");
       populateSelect(els.statusSelect, masterData.statuses);
       populateSelect(els.kindSelect, masterData.problemKinds);
-      populateSelect(els.actorSelect, masterData.actors);
-      populateSelect(els.filterActor, masterData.actors, "كل الأسماء");
       populateSelect(els.lastActionSelect, masterData.lastActions);
-      updateStationsForZone(els.zoneSelect.value || masterData.zones[0]);
     }
 
     function saveMasterData() {
-      localStorage.setItem("inc_master_data_v3", JSON.stringify(masterData));
+      localStorage.setItem("inc_master_data_en_v1", JSON.stringify(masterData));
       if (db) db.ref("masterData").set(masterData);
     }
 
@@ -477,27 +926,14 @@
       if (db) db.ref("faults").set(faults);
     }
 
-    function updateStats() {
-      const openCount = faults.filter(function (f) { return f.statues === "OPEN"; }).length;
-      const closeCount = faults.filter(function (f) { return f.statues === "Close"; }).length;
-      els.statTotal.textContent = faults.length;
-      els.statOpen.textContent = openCount;
-      els.statClose.textContent = closeCount;
-    }
-
     function renderTable() {
-      updateStats();
       const zFilter = els.filterZone.value;
       const sFilter = els.filterStatus.value;
-      const lFilter = els.filterLoc.value;
-      const aFilter = els.filterActor.value;
       const q = els.searchInput.value.trim().toLowerCase();
 
       const filtered = faults.filter(function (f) {
         if (zFilter && f.zone !== zFilter) return false;
         if (sFilter && f.statues !== sFilter) return false;
-        if (lFilter && f.loc !== lFilter) return false;
-        if (aFilter && f.actingBy !== aFilter) return false;
         if (q) {
           const hay = [f.station, f.zone, f.loc, f.issue, f.actingBy, f.description].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
@@ -505,4 +941,135 @@
         return true;
       });
 
-      els.countBadge.textContent = "عدد السجلات
+      els.countBadge.textContent = "Records: " + filtered.length;
+      els.faultsTableBody.innerHTML = "";
+
+      filtered.forEach(function (item, idx) {
+        const tr = document.createElement("tr");
+        const statusClass = item.statues === "OPEN" ? "status-open" : "status-close";
+        tr.innerHTML =
+          "<td>" + (idx + 1) + "</td>" +
+          "<td>" + (item.date || "") + "</td>" +
+          "<td>" + (item.endDate || "") + "</td>" +
+          "<td>" + (item.zone || "") + "</td>" +
+          "<td><strong>" + (item.station || "") + "</strong></td>" +
+          "<td>" + (item.loc || "") + "</td>" +
+          "<td>" + (item.issue || "") + "</td>" +
+          "<td><span class="" + statusClass + "">" + (item.statues || "") + "</span></td>" +
+          "<td>" + (item.kindOfProblem || "") + "</td>" +
+          "<td>" + (item.description || "") + "</td>" +
+          "<td>" + (item.actingBy || "") + "</td>" +
+          "<td>" + (item.lastAction || "") + "</td>" +
+          "<td><button type="button" class="btn-outline" onclick="deleteFault('" + item.id + "')">Delete</button></td>";
+        els.faultsTableBody.appendChild(tr);
+      });
+    }
+
+    window.deleteFault = function (id) {
+      faults = faults.filter(function (f) { return f.id !== id; });
+      saveFaults();
+      renderTable();
+    };
+
+    els.filterZone.addEventListener("change", renderTable);
+    els.filterStatus.addEventListener("change", renderTable);
+    els.searchInput.addEventListener("input", renderTable);
+
+    els.clearFormBtn.addEventListener("click", function () {
+      els.zoneInput.value = "";
+      els.stationInput.value = "";
+      els.locInput.value = "";
+      els.actorInput.value = "";
+      els.issueInput.value = "";
+      els.descInput.value = "";
+      els.endDate.value = "";
+      els.date.value = new Date().toISOString().slice(0, 10);
+    });
+
+    els.faultForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const record = {
+        id: String(Date.now()),
+        date: els.date.value,
+        endDate: els.endDate.value,
+        zone: els.zoneInput.value.trim(),
+        station: els.stationInput.value.trim(),
+        loc: els.locInput.value.trim(),
+        issue: els.issueInput.value.trim(),
+        statues: els.statusSelect.value,
+        kindOfProblem: els.kindSelect.value,
+        description: els.descInput.value.trim(),
+        actingBy: els.actorInput.value.trim(),
+        lastAction: els.lastActionSelect.value
+      };
+      faults.unshift(record);
+      saveFaults();
+      renderTable();
+      els.issueInput.value = "";
+      els.descInput.value = "";
+    });
+
+    els.addListItemBtn.addEventListener("click", function () {
+      const listKey = els.targetList.value;
+      const val = els.newListValue.value.trim();
+      if (!val) return;
+      if (!masterData[listKey].includes(val)) {
+        masterData[listKey].push(val);
+        saveMasterData();
+        renderSelects();
+      }
+      els.newListValue.value = "";
+    });
+
+    els.exportBtn.addEventListener("click", function () {
+      const headers = [
+        "DATE", "End Date", "Zone", "Station", "loc", "issue",
+        "statues", "Kind of proplem", "DISCRIPTION", "acting by", "Last Action"
+      ];
+      const rows = faults.map(function (f) {
+        return [
+          f.date, f.endDate, f.zone, f.station, f.loc, f.issue,
+          f.statues, f.kindOfProblem, f.description, f.actingBy, f.lastAction
+        ];
+      });
+      const lines = [headers].concat(rows).map(function (r) {
+        return r.map(function (cell) {
+          return """ + String(cell || "").replace(/"/g, """") + """;
+        }).join(",");
+      });
+      const csvContent = "﻿" + lines.join("
+");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "INC_System_Faults_" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    els.date.value = new Date().toISOString().slice(0, 10);
+    renderSelects();
+    renderTable();
+
+    if (db) {
+      db.ref("masterData").on("value", function (snap) {
+        if (snap.exists()) {
+          masterData = snap.val();
+          localStorage.setItem("inc_master_data_en_v1", JSON.stringify(masterData));
+          renderSelects();
+        }
+      });
+      db.ref("faults").on("value", function (snap) {
+        if (snap.exists()) {
+          const val = snap.val();
+          faults = Array.isArray(val) ? val : Object.values(val);
+          localStorage.setItem("inc_faults", JSON.stringify(faults));
+          renderTable();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
