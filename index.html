@@ -24,6 +24,12 @@
       --hw-text: #a5b4fc;
       --spares-bg: rgba(249, 115, 22, 0.22);
       --spares-text: #fdba74;
+      --vendor-bg: rgba(236, 72, 153, 0.2);
+      --vendor-text: #f9a8d4;
+      --wait-bg: rgba(245, 158, 11, 0.2);
+      --wait-text: #fcd34d;
+      --fail-bg: rgba(244, 63, 94, 0.22);
+      --fail-text: #fda4af;
     }
 
     * {
@@ -304,6 +310,16 @@
       transition: border-color 0.2s, background-color 0.2s;
     }
 
+    select option {
+      background-color: var(--bg-secondary);
+      color: var(--text-color);
+    }
+
+    .custom-input {
+      margin-top: 8px;
+      display: none;
+    }
+
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary-color);
@@ -413,7 +429,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 1060px;
+      min-width: 1120px;
       text-align: left;
       font-size: 13px;
     }
@@ -470,6 +486,30 @@
       background-color: var(--spares-bg);
       color: var(--spares-text);
       border: 1px solid rgba(253, 186, 116, 0.3);
+    }
+
+    .type-vendor {
+      background-color: var(--vendor-bg);
+      color: var(--vendor-text);
+      border: 1px solid rgba(249, 168, 212, 0.3);
+    }
+
+    .action-done {
+      background-color: var(--closed-bg);
+      color: var(--closed-text);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+    }
+
+    .action-waiting {
+      background-color: var(--wait-bg);
+      color: var(--wait-text);
+      border: 1px solid rgba(252, 211, 77, 0.35);
+    }
+
+    .action-fail {
+      background-color: var(--fail-bg);
+      color: var(--fail-text);
+      border: 1px solid rgba(253, 164, 175, 0.35);
     }
 
     .action-btn {
@@ -726,48 +766,58 @@
           </div>
           <div class="form-group">
             <label for="zoneName">Zone *</label>
-            <input type="text" id="zoneName" required>
+            <select id="zoneName" required></select>
+            <input type="text" id="zoneNameCustom" class="custom-input" placeholder="Type custom Zone...">
           </div>
           <div class="form-group">
             <label for="stationName">Station *</label>
-            <input type="text" id="stationName" required>
+            <select id="stationName" required></select>
+            <input type="text" id="stationNameCustom" class="custom-input" placeholder="Type custom Station...">
           </div>
 
           <div class="form-group span-2">
-            <label for="locationDetailed">Location Detailed *</label>
-            <input type="text" id="locationDetailed" required>
+            <label for="locationDetailed">Location / Equipment *</label>
+            <select id="locationDetailed" required></select>
+            <input type="text" id="locationDetailedCustom" class="custom-input" placeholder="Type custom Location / Equipment...">
           </div>
           <div class="form-group span-2">
-            <label for="equipmentName">Equipment *</label>
-            <input type="text" id="equipmentName" required>
+            <label for="technicianName">Technician (Acting By) *</label>
+            <select id="technicianName" required></select>
+            <input type="text" id="technicianNameCustom" class="custom-input" placeholder="Type custom Technician name...">
           </div>
 
           <div class="form-group">
             <label for="faultStatus">Status *</label>
             <select id="faultStatus">
-              <option value="Open">Open</option>
-              <option value="Closed">Closed</option>
+              <option value="OPEN">OPEN</option>
+              <option value="Close">Close</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="issueType">Issue Type *</label>
+            <label for="issueType">Kind of Problem *</label>
             <select id="issueType">
-              <option value="Hardware">Hardware</option>
-              <option value="Spare Parts">Spare Parts</option>
+              <option value="Hard wire">Hard wire</option>
+              <option value="SPARE PART">SPARE PART</option>
+              <option value="VENDOR">VENDOR</option>
             </select>
           </div>
           <div class="form-group span-2">
-            <label for="technicianName">Technician *</label>
-            <input type="text" id="technicianName" required>
+            <label for="lastAction">Last Action</label>
+            <select id="lastAction">
+              <option value="">-- Select (Optional) --</option>
+              <option value="Done">Done</option>
+              <option value="WAITING">WAITING</option>
+              <option value="FAIL">FAIL</option>
+            </select>
           </div>
 
           <div class="form-group span-4">
-            <label for="faultDescription">Description of Fault / Problem *</label>
-            <textarea id="faultDescription" required></textarea>
+            <label for="faultDescription">Issue / Description of Fault *</label>
+            <textarea id="faultDescription" placeholder="Enter fault details..." required></textarea>
           </div>
           <div class="form-group span-4" id="actionTakenGroup" style="display: none;">
             <label for="actionTaken">Actions Taken *</label>
-            <textarea id="actionTaken"></textarea>
+            <textarea id="actionTaken" placeholder="Enter action taken to close fault..."></textarea>
           </div>
 
           <div class="form-actions">
@@ -795,13 +845,13 @@
           <thead>
             <tr>
               <th>Dates</th>
-              <th>Zone/Station</th>
-              <th>Location</th>
-              <th>Equipment</th>
-              <th>Fault</th>
-              <th>Tech</th>
-              <th>Type</th>
+              <th>Zone / Station</th>
+              <th>Location / Equipment</th>
+              <th>Issue / Fault</th>
+              <th>Acting By</th>
+              <th>Kind of Problem</th>
               <th>Status</th>
+              <th>Last Action</th>
               <th>Action Taken</th>
               <th class="print-hide">Control</th>
             </tr>
@@ -821,358 +871,21 @@
         password: "1212"
       };
 
-      let records = [];
-      let isShowingAllDates = false;
-
-      // Authentication Logic
-      function showApp() {
-        document.getElementById('loginScreen').style.display = 'none';
-        document.getElementById('appContainer').style.display = 'block';
-      }
-
-      function showLogin() {
-        document.getElementById('appContainer').style.display = 'none';
-        document.getElementById('loginScreen').style.display = 'flex';
-        document.getElementById('loginPass').value = '';
-      }
-
-      function checkAuth() {
-        try {
-          if (sessionStorage.getItem(CONFIG.authSessionKey) === 'true') {
-            showApp();
-            return true;
-          }
-        } catch (e) {}
-        showLogin();
-        return false;
-      }
-
-      document.getElementById('loginForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const userVal = document.getElementById('loginUser').value.trim();
-        const passVal = document.getElementById('loginPass').value;
-        const errBox = document.getElementById('loginError');
-
-        if (userVal === CONFIG.username && passVal === CONFIG.password) {
-          errBox.style.display = 'none';
-          try {
-            sessionStorage.setItem(CONFIG.authSessionKey, 'true');
-          } catch (err) {}
-          showApp();
-        } else {
-          errBox.style.display = 'block';
-        }
-      });
-
-      document.getElementById('logoutBtn').addEventListener('click', function() {
-        try {
-          sessionStorage.removeItem(CONFIG.authSessionKey);
-        } catch (err) {}
-        showLogin();
-      });
-
-      // Operations Log Logic
-      function getTodayDate() {
-        const now = new Date();
-        const offset = now.getTimezoneOffset() * 60000;
-        return new Date(now.getTime() - offset).toISOString().split('T')[0];
-      }
-
-      function escapeHTML(str) {
-        return String(str ?? '').replace(/[&<>"']/g, function(m) {
-          return {
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-          }[m];
-        });
-      }
-
-      function toggleCloseActions() {
-        const statusEl = document.getElementById('faultStatus');
-        const g = document.getElementById('actionTakenGroup');
-        const a = document.getElementById('actionTaken');
-        if (!statusEl || !g || !a) return;
-
-        if (statusEl.value === 'Closed') {
-          g.style.display = 'block';
-          a.required = true;
-        } else {
-          g.style.display = 'none';
-          a.required = false;
-          a.value = '';
-        }
-      }
-
-      function saveRecords() {
-        try {
-          localStorage.setItem(CONFIG.storageKey, JSON.stringify(records));
-        } catch (err) {
-          console.warn('Storage unavailable:', err);
-        }
-      }
-
-      function loadRecords() {
-        try {
-          const raw = localStorage.getItem(CONFIG.storageKey);
-          records = raw ? JSON.parse(raw) : [];
-          if (!Array.isArray(records)) records = [];
-        } catch (err) {
-          records = [];
-        }
-      }
-
-      function closeRecord(id) {
-        const r = records.find(item => item.id === id);
-        if (r) {
-          const act = prompt("Enter action taken to close fault:");
-          if (act && act.trim()) {
-            r.status = 'Closed';
-            r.actionTaken = act.trim();
-            saveRecords();
-            filterRecords();
-          }
-        }
-      }
-
-      function deleteRecord(id) {
-        if (confirm('Delete this record permanently?')) {
-          records = records.filter(item => item.id !== id);
-          saveRecords();
-          filterRecords();
-        }
-      }
-
-      function updateKPIs() {
-        const today = getTodayDate();
-        let open = 0;
-        let closed = 0;
-        let todayCount = 0;
-
-        records.forEach(r => {
-          if (r.status === 'Open') open++;
-          if (r.status === 'Closed') closed++;
-          if (r.endDate === today || r.startDate === today) todayCount++;
-        });
-
-        document.getElementById('kpiTotal').innerText = records.length;
-        document.getElementById('kpiOpen').innerText = open;
-        document.getElementById('kpiClosed').innerText = closed;
-        document.getElementById('kpiToday').innerText = todayCount;
-      }
-
-      function renderTable(dataToRender) {
-        const list = dataToRender || records;
-        const tbody = document.getElementById('recordsBody');
-        tbody.innerHTML = '';
-
-        list.forEach(r => {
-          const tr = document.createElement('tr');
-          const typeClass = r.issueType === 'Hardware' ? 'type-hw' : 'type-spares';
-          const statusClass = r.status === 'Closed' ? 'status-closed' : 'status-open';
-
-          tr.innerHTML = `
-            <td>${escapeHTML(r.startDate)}<br><small style="color:var(--text-muted)">to ${escapeHTML(r.endDate)}</small></td>
-            <td><strong>${escapeHTML(r.zone)}</strong><br>${escapeHTML(r.station)}</td>
-            <td>${escapeHTML(r.location)}</td>
-            <td>${escapeHTML(r.equipment)}</td>
-            <td>${escapeHTML(r.description)}</td>
-            <td>${escapeHTML(r.technician)}</td>
-            <td><span class="badge ${typeClass}">${escapeHTML(r.issueType)}</span></td>
-            <td><span class="badge ${statusClass}">${escapeHTML(r.status)}</span></td>
-            <td>${escapeHTML(r.actionTaken)}</td>
-            <td class="print-hide"></td>
-          `;
-
-          const ctrlCell = tr.querySelector('td.print-hide');
-          if (r.status !== 'Closed') {
-            const doneBtn = document.createElement('button');
-            doneBtn.type = 'button';
-            doneBtn.className = 'action-btn btn-close';
-            doneBtn.textContent = 'Done';
-            doneBtn.addEventListener('click', () => closeRecord(r.id));
-            ctrlCell.appendChild(doneBtn);
-          }
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'action-btn btn-delete';
-          delBtn.textContent = 'Delete';
-          delBtn.addEventListener('click', () => deleteRecord(r.id));
-          ctrlCell.appendChild(delBtn);
-
-          tbody.appendChild(tr);
-        });
-
-        updateKPIs();
-      }
-
-      function showAllRecords() {
-        isShowingAllDates = true;
-        document.getElementById('filterDate').value = '';
-        filterRecords();
-      }
-
-      function getFilteredList() {
-        const dateInput = document.getElementById('filterDate');
-        const dateVal = dateInput.value;
-        if (dateVal) {
-          isShowingAllDates = false;
-        }
-        const searchVal = document.getElementById('filterSearch').value.trim().toLowerCase();
-
-        return records.filter(r => {
-          const matchesDate = isShowingAllDates || !dateVal || r.endDate === dateVal;
-          const matchesSearch = !searchVal ||
-            (r.station || '').toLowerCase().includes(searchVal) ||
-            (r.zone || '').toLowerCase().includes(searchVal) ||
-            (r.location || '').toLowerCase().includes(searchVal) ||
-            (r.equipment || '').toLowerCase().includes(searchVal) ||
-            (r.technician || '').toLowerCase().includes(searchVal) ||
-            (r.description || '').toLowerCase().includes(searchVal) ||
-            (r.actionTaken || '').toLowerCase().includes(searchVal) ||
-            (r.status || '').toLowerCase().includes(searchVal) ||
-            (r.issueType || '').toLowerCase().includes(searchVal);
-          return matchesDate && matchesSearch;
-        });
-      }
-
-      function filterRecords() {
-        renderTable(getFilteredList());
-      }
-
-      function exportExcel() {
-        const data = getFilteredList();
-        if (data.length === 0) {
-          alert("No data to export.");
-          return;
-        }
-
-        const headers = [
-          "Start Date", "End Date", "Zone", "Station", "Location",
-          "Equipment", "Status", "Issue Type", "Technician",
-          "Description", "Action Taken"
-        ];
-
-        let tableHTML = `
-          <html xmlns:o="urn:schemas-microsoft-com:office:office"
-                xmlns:x="urn:schemas-microsoft-com:office:excel"
-                xmlns="http://www.w3.org/TR/REC-html40">
-          <head><meta charset="UTF-8"></head>
-          <body>
-            <table border="1">
-              <thead>
-                <tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>
-              </thead>
-              <tbody>
-                ${data.map(r => `
-                  <tr>
-                    <td>${escapeHTML(r.startDate)}</td>
-                    <td>${escapeHTML(r.endDate)}</td>
-                    <td>${escapeHTML(r.zone)}</td>
-                    <td>${escapeHTML(r.station)}</td>
-                    <td>${escapeHTML(r.location)}</td>
-                    <td>${escapeHTML(r.equipment)}</td>
-                    <td>${escapeHTML(r.status)}</td>
-                    <td>${escapeHTML(r.issueType)}</td>
-                    <td>${escapeHTML(r.technician)}</td>
-                    <td>${escapeHTML(r.description)}</td>
-                    <td>${escapeHTML(r.actionTaken)}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </body>
-          </html>
-        `;
-
-        const blob = new Blob([tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Toshka_Operations_Log_${getTodayDate()}.xls`;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-
-      function exportCSV() {
-        const data = getFilteredList();
-        if (data.length === 0) {
-          alert("No data to export.");
-          return;
-        }
-
-        const headers = [
-          "Start Date", "End Date", "Zone", "Station", "Location",
-          "Equipment", "Status", "Issue Type", "Technician",
-          "Description", "Action Taken"
-        ];
-
-        const csvRows = [headers.join(',')];
-        data.forEach(r => {
-          const row = [
-            r.startDate, r.endDate, r.zone, r.station, r.location,
-            r.equipment, r.status, r.issueType, r.technician,
-            r.description, r.actionTaken
-          ].map(val => `"${String(val ?? '').replace(/"/g, '""')}"`);
-          csvRows.push(row.join(','));
-        });
-
-        const blob = new Blob(["\uFEFF" + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Toshka_Operations_Log_${getTodayDate()}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-
-      // Initialize App
-      const today = getTodayDate();
-      document.getElementById('startDate').value = today;
-      document.getElementById('endDate').value = today;
-
-      document.getElementById('faultStatus').addEventListener('change', toggleCloseActions);
-      document.getElementById('filterDate').addEventListener('change', filterRecords);
-      document.getElementById('filterSearch').addEventListener('input', filterRecords);
-      document.getElementById('allDatesBtn').addEventListener('click', showAllRecords);
-      document.getElementById('exportExcelBtn').addEventListener('click', exportExcel);
-      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
-      document.getElementById('printBtn').addEventListener('click', () => window.print());
-
-      document.getElementById('workForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const newRecord = {
-          id: Date.now(),
-          startDate: document.getElementById('startDate').value,
-          endDate: document.getElementById('endDate').value,
-          zone: document.getElementById('zoneName').value.trim(),
-          station: document.getElementById('stationName').value.trim(),
-          location: document.getElementById('locationDetailed').value.trim(),
-          equipment: document.getElementById('equipmentName').value.trim(),
-          status: document.getElementById('faultStatus').value,
-          issueType: document.getElementById('issueType').value,
-          technician: document.getElementById('technicianName').value.trim(),
-          description: document.getElementById('faultDescription').value.trim(),
-          actionTaken: document.getElementById('actionTaken').value.trim()
-        };
-
-        records.unshift(newRecord);
-        saveRecords();
-        filterRecords();
-
-        this.reset();
-        document.getElementById('startDate').value = today;
-        document.getElementById('endDate').value = today;
-        toggleCloseActions();
-      });
-
-      checkAuth();
-      loadRecords();
-      renderTable(records);
-    })();
-  </script>
-</body>
-</html>
+      // Master Data from Spreadsheet
+      const MASTER_DATA = {
+        zones: ["zone A", "zone B", "zone C", "zone D", "zone E", "zone F", "zone G", "zone H", "zone I", "zone J", "zone K", "zone L", "zone O1", "zone O2", "Zone O2'", "zone O3", "zone O4", "zone O5", "zone O6", "zone O8", "zone R", "zone S"],
+        stationsByZone: {
+          "zone A": ["A01", "A02", "A04", "A06", "A07", "A08", "A09", "A10", "A11", "A12", "A13", "A14", "A15"],
+          "zone B": ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B09", "B10", "B11", "B12", "B13"],
+          "zone C": ["C01", "C02", "C03"],
+          "zone D": ["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "D11", "D12", "D13", "D14", "D15", "D16", "D17", "D18", "D19", "D20"],
+          "zone E": ["E01", "E02", "E03", "E04", "E05", "E06", "E07", "E08", "E09", "E10", "E11"],
+          "zone F": ["F01", "F02"],
+          "zone G": ["G01", "G02", "G03"],
+          "zone H": ["H01", "H02"],
+          "zone I": ["I01"],
+          "zone J": ["J01", "J02"],
+          "zone K": ["K01", "K02", "K03", "K04", "K05", "K06", "K07", "K08", "K09", "K10"],
+          "zone L": ["L01.1", "L01.2", "L02", "L03", "L04", "L05", "L06", "L07.1", "L07.2", "L08", "L09", "L10", "L11", "L12", "L13", "L14.1", "L14.2", "L14.3", "L14.4", "Lifting-17S", "Lifting-1A", "Lifting-1B", "Lifting-2A", "Lifting-2B", "Lifting-57S", "Lifting-8S"],
+          "zone O1": ["O1-1-P1", "O1-2-P2", "O1-2-P2-B1", "O1-3-P3", "O1-4-P4", "O1-4-P4-B2", "O1-5-P5", "O1-5-P5-B3", "O1-5-P6", "O1-5-P7", "O1-6-P10", "O1-6-P10-B5", "O1-6-P8", "O1-6-P9", "O1-6-P9-B4", "O1-7-P11", "O1-7-P11-B7", "O1-7-P12", "O1-7-P12-B6", "O1-7-P13", "O1-8-P14", "O1-8-P15", "O1-8-P15-B9", "O1-8-P16", "O1-8-P16-B8", "O1-9-P17-B10"],
+          "zone O2": ["O2-1-P1", "O2-2-P3", "O2-2-P3-B2", "O2-2-P4", "O2-3-P5", "O2-3-P6", "O2-3-P6-B3", "O2-4-P7", "O2-4-P8", "O2-4-P
